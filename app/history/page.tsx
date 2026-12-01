@@ -341,7 +341,11 @@ function HistoryForm({ machineId }: { machineId: number }) {
         {history.usageId && <form id="workout-form" className={styles.workout} onSubmit={finishWorkout}>
           {sets.map((set, index) => <fieldset key={index} className={styles.set} disabled={locked}>
             <legend>{index + 1}セット目</legend>
-            <div className={styles.setFields}>
+            <div className={styles.setFields} onKeyDown={(event) => {
+              // 変換確定時に isComposing が false になる場合に備え、IME のキーコードも確認する。
+              const { isComposing, keyCode } = event.nativeEvent;
+              if (event.key === "Enter" && !isComposing && keyCode !== 229) event.preventDefault();
+            }}>
               <div><label htmlFor={`weight-${index}`}>重量（kg）</label><input id={`weight-${index}`} type="number" inputMode="decimal" min="0" max="999.99" step="0.01" required={hasSetInput} value={set.weight} onChange={(event) => changeSet(index, "weight", event.target.value)} placeholder="20" /></div>
               <div><label htmlFor={`reps-${index}`}>回数（回）</label><input id={`reps-${index}`} type="number" inputMode="numeric" min="1" max="2147483647" step="1" required={hasSetInput} value={set.reps} onChange={(event) => changeSet(index, "reps", event.target.value)} placeholder="10" /></div>
             </div>
