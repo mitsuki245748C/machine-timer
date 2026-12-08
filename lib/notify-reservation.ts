@@ -1,4 +1,5 @@
 import { RESERVATION_HOLD_SECONDS } from "@/app/stopwatch/model";
+import { machineCheckInPath } from "@/lib/machine-check-in";
 import { sendMail } from "@/lib/mail";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -47,7 +48,7 @@ export async function notifyReservation(
         `今から${RESERVATION_HOLD_SECONDS / 60}分間は、あなただけが開始できます。` +
         `時間を過ぎると、ほかの人も使えるようになります。\n` +
         `器具の QR コードを読み取るか、次のリンクから開始してください。\n` +
-        `${siteUrl}/m/${reservation.machine_id}\n`,
+        `${siteUrl}${machineCheckInPath(reservation.machine_id)}\n`,
     });
   } catch (err) {
     console.error("[notify] 予約者への通知に失敗しました:", err);

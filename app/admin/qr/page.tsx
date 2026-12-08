@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import QRCode from "qrcode";
 
+import { machineCheckInPath } from "@/lib/machine-check-in";
 import { requireAdminPage } from "@/lib/supabase/admin";
 import {
   createSupabaseServerClient,
@@ -53,7 +54,7 @@ export default async function QrAdminPage() {
 
   const items = await Promise.all(
     machines.map(async (machine) => {
-      const url = `${baseUrl}/m/${machine.id}`;
+      const url = `${baseUrl}${machineCheckInPath(machine.id)}`;
       const svg = await QRCode.toString(url, {
         type: "svg",
         margin: 2,

@@ -3,7 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { useStopwatches } from "../../stopwatch/use-stopwatches";
+import { useStopwatches } from "@/app/stopwatch/use-stopwatches";
 import { AppHeader } from "@/components/AppHeader";
 
 type Machine = {
@@ -11,10 +11,10 @@ type Machine = {
   name: string;
 };
 
-export default function MachineScanPage() {
+export default function MachineCheckInPage() {
   const router = useRouter();
-  const params = useParams<{ id: string }>();
-  const machineId = Number(params.id);
+  const params = useParams<{ machineId: string }>();
+  const machineId = Number(params.machineId);
   const isValidId = Number.isInteger(machineId) && machineId > 0;
 
   const { data, error, pending, sendAction } = useStopwatches();

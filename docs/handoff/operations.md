@@ -20,7 +20,7 @@
 | `SUPABASE_SECRET_KEY` | 業務データを読み書きするサーバー専用キー。同じプロジェクトの Secret key を指定する |
 | `GMAIL_USER` / `GMAIL_APP_PASSWORD` | 通知メールの送信元 Gmail アドレスとアプリパスワード。どちらかが欠けると送信をスキップし、サーバーログに記録する |
 | `CRON_SECRET` | 期限通知を定期実行する際に必要。ジョブから送る Bearer トークンと同じ値を設定する |
-| `NEXT_PUBLIC_SITE_URL` | メール内の器具リンクを作るアプリの公開 URL（末尾の `/` を除く）。未設定だとメールには `/m/<器具ID>` だけが入る |
+| `NEXT_PUBLIC_SITE_URL` | メール内の器具リンクを作るアプリの公開 URL（末尾の `/` を除く）。未設定だとメールには `/machines/<器具ID>/check-in` だけが入る |
 | `NEXT_PUBLIC_BASE_URL` | 印刷用 QR の公開 URL。省略すると QR 管理画面に届いたリクエストのホストとプロトコルを使う |
 
 `NEXT_PUBLIC_` で始まる値はブラウザーに公開され得るので、Secret key・アプリパスワード・ジョブの秘密値はそれぞれ上表のサーバー専用変数に置きます。
@@ -91,7 +91,7 @@ npm run build
 
 ## 期限通知
 
-手順７で予約の２列を追加済みなら、[deadline-notify.sql](../../supabase/sql/deadline-notify.sql) の `YOUR_SITE_URL` と `YOUR_CRON_SECRET` を Supabase から到達できるアプリの URL と配備先の `CRON_SECRET` にそれぞれ置き換え、後半の拡張機能作成・ジョブ登録だけを SQL Editor で実行します。
+`reservations` に `deadline_at` と `last_notified_at` があることを確認してから、[deadline-notify.sql](../../supabase/sql/deadline-notify.sql) の `YOUR_SITE_URL` と `YOUR_CRON_SECRET` を Supabase から到達できるアプリの URL と配備先の `CRON_SECRET` にそれぞれ置き換え、後半の拡張機能作成・ジョブ登録だけを SQL Editor で実行します。
 値を埋めた SQL は Git に含めず、Supabase の `pg_cron` に毎分の `notify-deadline` ジョブが１件あり、`pg_net` から `POST /api/cron/notify-deadline` が届くことを確認します。
 [通知 API](../../app/api/cron/notify-deadline/route.ts) は各予約の `last_notified_at`（最終通知時刻）を先に更新し、通知関数を呼んだ件数を `sent` として返すため、配信の成否は[メール送信処理](../../lib/mail.ts)のログとテスト用受信箱で確かめます。
 
@@ -106,4 +106,5 @@ npm run build
 | 3. 予約したまま A が期限まで使用 | 利用中の A が対象の時刻に期限通知を受信 | ジョブの実行履歴と API のステータス。401 なら秘密値、500 ならサーバーの DB ログ。API が成功しても未着なら `[notify]`・`[mail]` ログと受信箱 |
 | 4. A が器具で種目を追加し、１セット入力して保存・終了 | A の `/records` で当日のセットを確認できる。B には器具が空いた旨のメールが届き、終了から３分間は B に開始の優先権がある | 追加だけ失敗する場合は４引数の種目追加関数、一覧やカレンダーだけ失敗する場合は上記３つの `record_*` 関数。サーバーログの `[workouts]` も参照 |
 | 5. B が優先時間内に器具の QR を開き、重量・回数を空欄のまま終了 | B の利用開始から記録画面に進み、終了後は器具が空く。B の履歴にセットは増えない | QR に表示された URL・器具 ID、`/api/stopwatch` の開始・終了応答 |
-| 6. 一般利用者と管理者で `/admin/users` と `/admin/qr` を開く | 一般利用者は器具一覧へ戻り、管理者はユーザー一覧と印刷用 QR を表示できる | `public.users.id` と Auth ID の一致、`role` の値、`/api/admin/users` の 403 とサーバーの `[isAdmin]` ログ |
+| 6. 一般利用者と管理者で `/admin/users` と `/admin/qr` を開く | 一般利用者は器具一覧へ戻り、管理者はユーザー一覧と印刷用 QR を表示できる。QR のリンク先は `/machines/{machineId}/check-in` | `public.users.id` と Auth ID の一致、`role` の値、`/api/admin/users` の 403 とサーバーの `[isAdmin]` ログ |
+| 7. B がログアウトして、テスト用器具の新しい QR を開く。次に同じ器具の旧 URL `/m/{id}` でも試す | どちらも10分以内に B でログインすると、その器具の利用が始まり記録画面に進む。各回の最後に「終了」で器具を空け、ログアウトする | 管理画面のリンク先と器具 ID、旧 URL の転送先、ログイン時の `login-next` Cookie |

@@ -15,10 +15,11 @@ flowchart LR
 
 | 処理 | 担当とデータの流れ | 主な実装 |
 | --- | --- | --- |
-| 器具の一覧・QR 読み取り | ブラウザは器具名とタイマー状態を別々に取得する。サーバーから5秒間隔で状態を取り直し、表示秒数は受信後の経過時間で毎秒更新する。 | [器具一覧](../../app/stopwatch/Stopwatch.tsx)・[状態取得](../../app/stopwatch/use-stopwatches.ts)・[QR 読み取り](../../app/m/%5Bid%5D/page.tsx) |
+| 器具の一覧・QR 読み取り | ブラウザは器具名とタイマー状態を別々に取得する。サーバーから5秒間隔で状態を取り直し、表示秒数は受信後の経過時間で毎秒更新する。 | [器具一覧](../../app/stopwatch/Stopwatch.tsx)・[状態取得](../../app/stopwatch/use-stopwatches.ts)・[チェックイン画面](../../app/machines/%5BmachineId%5D/check-in/page.tsx) |
+| 掲示済み QR の転送 | Next.js は認証の前に `/m/{id}` を同じ ID のチェックイン URL へ恒久転送する（HTTP 308）。利用開始・予約は転送先の画面が処理する。 | [転送設定](../../next.config.ts) |
 | トレーニングの入力 | 入力途中の種目とセットは利用 ID ごとにブラウザの `sessionStorage` に保持し、保存時に API へ送る。 | [入力画面](../../app/history/page.tsx)・[入力値の検証](../../lib/workouts.ts) |
 | 保存した記録の閲覧 | ブラウザが日付や部位などの条件を指定し、サーバーが本人の記録を DB 関数で検索する。 | [記録画面](../../app/records/page.tsx)・[記録 API](../../app/api/records/) |
-| 管理画面 | ユーザー管理は専用 API を使う。QR 一覧はサーバーで器具を取得し、器具ごとの URL を QR コードに変換する。 | [ユーザー管理](../../app/admin/users/)・[QR 一覧](../../app/admin/qr/page.tsx) |
+| 管理画面 | ユーザー管理は専用 API を使う。QR 一覧はサーバーで器具を取得し、各器具の `/machines/{machineId}/check-in` をリンク先とする QR コードを生成する。 | [ユーザー管理](../../app/admin/users/)・[QR 一覧](../../app/admin/qr/page.tsx) |
 
 ## ログインとデータへのアクセス権
 
@@ -26,7 +27,8 @@ Google ログインから戻ると、[認証コールバック](../../app/auth/c
 
 | 判定場所 | 条件と結果 |
 | --- | --- |
-| [Proxy](../../proxy.ts) | 未ログインで画面を開くと `/login` に転送し、通常の API には 401 を返す。`/login`、`/auth/*`、`/api/cron/*` はログイン要求の対象外。QR の戻り先 `/m/…` は Cookie に10分間保持する。 |
+| [Proxy](../../proxy.ts) | 未ログインで画面を開くと `/login` に転送し、通常の API には 401 を返す。`/login`、`/auth/*`、`/api/cron/*` はログイン要求の対象外。器具のチェックイン URL は `login-next` Cookie に10分間保持する。 |
+| [認証コールバック](../../app/auth/callback/route.ts) | ログインに成功すると `login-next` を削除して元の器具のチェックイン画面に戻す。更新前の Cookie に旧 URL が残っていれば同じ器具の新 URL に変換し、有効な戻り先がなければ器具一覧を開く。 |
 | [本人と役割](../../lib/supabase/auth.ts)・[DB 接続](../../lib/supabase/server.ts) | 公開キーとセッション Cookie を使う `auth.getUser()` で本人の ID を得る。業務データはサーバー専用の `SUPABASE_SECRET_KEY` で読み書きし、本人の記録を扱う API はその ID を DB の検索条件や関数の引数に渡す。 |
 | [管理者判定](../../lib/supabase/admin.ts) | `public.users.role = 'admin'` が条件。役割を取得できない場合も管理者権限を与えない。一般利用者が管理画面を開くとトップへ転送し、管理 API は 403 を返す。 |
 | [DB のアクセス制御](../../supabase/sql/db-auth-exercises.sql) | 同梱 SQL は業務用の8テーブルで行レベルセキュリティ（RLS）を有効にする。公開キーに読み書きを許可するポリシーはこの SQL に含まれず、サーバーの Secret key は RLS の制限を受けない。 |
