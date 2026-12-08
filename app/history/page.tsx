@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LayoutGridIcon } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -250,13 +251,21 @@ function HistoryForm({ machineId }: { machineId: number }) {
   }
 
   const locked = saving || ending || adding || retryBody !== null;
+  const isTiming = history?.usageId != null && timer?.startedByMe === true;
 
   return (
     <main className={styles.main}>
-      <Link className={styles.back} href="/">‹ 器具一覧</Link>
       <header className={styles.heading}>
         <h1>{history?.machine.name ?? "トレーニング記録"}</h1>
       </header>
+      <section className={styles.timer} aria-label={history?.usageId ? "器具の利用時間" : undefined}>
+        {history?.usageId && <strong>{isTiming ? formatTime(timer.seconds) : "--:--"}</strong>}
+        <Link href="/" className={styles.machineListLink}>
+          <LayoutGridIcon size={17} aria-hidden="true" />
+          器具一覧を見る
+        </Link>
+        {isTiming && timer.isReserved && <p>次の予約あり</p>}
+      </section>
 
       {!history && !loadError && <p role="status">種目を読み込んでいます…</p>}
       {loadError && <div className={styles.message}>
@@ -266,10 +275,6 @@ function HistoryForm({ machineId }: { machineId: number }) {
       </div>}
 
       {history && <>
-        {history.usageId && <section className={styles.timer} aria-label="器具の利用時間">
-          <strong>{timer?.startedByMe ? formatTime(timer.seconds) : "--:--"}</strong>
-          {timer?.startedByMe && timer.isReserved && <p>次の予約あり</p>}
-        </section>}
         {timerError && <p role="status" className={styles.muted}>{timerError}</p>}
         {!history.usageId && <p className={styles.message}>器具一覧から利用を開始してください。</p>}
 
