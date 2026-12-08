@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Perfect Muscle
 
-## Getting Started
+Perfect Muscle は、ジムの利用者が器具の空き状況を確認し、使用中の器具を予約できる Web アプリです。
+利用者は器具を使い終えるときに重量と回数をセットごとに保存し、次のトレーニングで自分の記録を参照できます。
 
-First, run the development server:
+## 引き継ぎ資料
 
-```bash
+各資料は、2026年12月8日時点の `main`（`6685e95`）の実装に基づいています。
+
+| 知りたいこと | 読む資料 |
+| --- | --- |
+| 誰が予約できるか。使用中に別画面へ移ったときや、入力途中で終了したときに何が起きるか | [機能仕様](docs/handoff/product.md) |
+| どの画面がどの API を呼ぶか。タイマーや記録をどこに保存し、同時操作をどう扱うか | [システム設計](docs/handoff/architecture.md) |
+| 開発環境をどう用意するか。引き継ぐ DB 定義や通知設定は何か。どの操作で動作を確かめるか | [セットアップと運用](docs/handoff/operations.md) |
+
+## 開発環境で最初の記録を保存する
+
+[運用手順](docs/handoff/operations.md) に沿って開発用のデータベースとログインを準備し、リポジトリのルートで次を実行します。
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[ローカルの器具一覧](http://localhost:3000/) を開き、Google でログインしたら、空いている器具の「開始する」を選びます。
+種目を選んで重量と回数を入力し、「保存して終了」を押すと、ヘッダーの「記録」から保存したセットを確認できます。
