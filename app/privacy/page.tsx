@@ -20,13 +20,18 @@ export default function PrivacyPolicyPage() {
           プライバシーポリシー
         </h1>
         <p style={{ color: "var(--text-subtle)", fontSize: "0.9rem", marginBottom: "2rem" }}>
-          最終更新日：2026年10月27日
+          最終更新日：2026年12月15日
         </p>
 
         <section style={{ marginBottom: "1.75rem" }}>
           <p>
             Perfect Muscle（以下「本アプリ」）は、ユーザーの個人情報の取り扱いについて、
             以下のとおりプライバシーポリシーを定めます。
+            本アプリの利用条件については
+            <a href="/terms" style={{ color: "var(--accent-text)" }}>
+              利用規約
+            </a>
+            をご確認ください。
           </p>
         </section>
 
@@ -41,6 +46,7 @@ export default function PrivacyPolicyPage() {
               プロフィール画像など）
             </li>
             <li>トレーニング記録（種目、重量、回数、使用時間などの入力情報）</li>
+            <li>器具の利用および予約の履歴（開始・終了時刻など）</li>
           </ul>
         </section>
 
@@ -52,6 +58,8 @@ export default function PrivacyPolicyPage() {
           <ul style={{ paddingLeft: "1.25rem" }}>
             <li>ユーザーの認証およびアカウントの管理</li>
             <li>トレーニング記録の保存・表示</li>
+            <li>器具の利用状況の表示</li>
+            <li>予約に関するお知らせメールの送信</li>
             <li>本アプリの機能提供および改善</li>
           </ul>
         </section>
@@ -78,23 +86,29 @@ export default function PrivacyPolicyPage() {
 
         <section style={{ marginBottom: "1.75rem" }}>
           <h2 style={{ color: "var(--text)", fontSize: "1.25rem", marginBottom: "0.5rem" }}>
-            5. 情報の削除
+            5. 保存期間と情報の削除
           </h2>
           <p>
-            ユーザーは、自身のアカウントおよび記録の削除を希望する場合、
-            下記の連絡先までお問い合わせください。
-
-            e245733@ie.u-ryukyu.ac.jp
+            本アプリで取得したすべての情報は、
+            <strong>
+              【2027年○月○日】をもって、アカウント情報を含めて完全に消去します。
+            </strong>
+            消去後は、本アプリに保存された記録を参照することはできなくなります。
           </p>
+          <p>
+            上記の期日より前でも、ユーザーは自身のアカウントおよび記録の削除を
+            請求できます。下記の連絡先までお問い合わせください。
+          </p>
+          <p>e245733@ie.u-ryukyu.ac.jp</p>
         </section>
 
         <section style={{ marginBottom: "1.75rem" }}>
           <h2 style={{ color: "var(--text)", fontSize: "1.25rem", marginBottom: "0.5rem" }}>
             6. お問い合わせ
           </h2>
-          <p>
-            本ポリシーに関するお問い合わせは、本アプリの運営者までご連絡ください。
-          </p>
+          <p>本ポリシーに関するお問い合わせは、下記までご連絡ください。</p>
+          <p>【運営者名】</p>
+          <p>e245733@ie.u-ryukyu.ac.jp</p>
         </section>
 
         <section style={{ marginBottom: "1.75rem" }}>

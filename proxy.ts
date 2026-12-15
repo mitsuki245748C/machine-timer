@@ -38,6 +38,8 @@ export async function proxy(request: NextRequest) {
   // /api/cron/ はログインなしで呼ばれる。認証は各 API が CRON_SECRET で行う
   const isPublicPath =
     pathname === "/login" ||
+    pathname === "/privacy" ||
+    pathname === "/terms" ||
     pathname.startsWith("/auth/") ||
     pathname.startsWith("/api/cron/");
 
