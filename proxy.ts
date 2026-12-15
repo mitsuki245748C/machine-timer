@@ -39,7 +39,6 @@ export async function proxy(request: NextRequest) {
   const isPublicPath =
     pathname === "/login" ||
     pathname === "/privacy" ||
-    pathname === "/terms" ||
     pathname.startsWith("/auth/") ||
     pathname.startsWith("/api/cron/");
 
