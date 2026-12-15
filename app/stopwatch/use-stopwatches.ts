@@ -23,7 +23,7 @@ async function requestState(options: RequestInit = {}): Promise<StopwatchRespons
   return response.json();
 }
 
-// 受け取ってから経った秒数だけ、経過時間を進め、予約者の残り時間を減らす。
+// 受け取ってから経った秒数だけ、経過時間を進め、期限や予約者の残り時間を減らす。
 // 次の問い合わせでサーバーの値に合わせ直すので、ずれは最大でも問い合わせ間隔ぶん
 function advance(data: StopwatchResponse, elapsedSeconds: number): StopwatchResponse {
   if (elapsedSeconds <= 0) return data;
@@ -36,6 +36,10 @@ function advance(data: StopwatchResponse, elapsedSeconds: number): StopwatchResp
         state: {
           ...state,
           seconds: state.isRunning ? state.seconds + elapsedSeconds : state.seconds,
+          deadlineSecondsLeft:
+            state.deadlineSecondsLeft === null
+              ? null
+              : Math.max(0, state.deadlineSecondsLeft - elapsedSeconds),
           // 0 になった後の「空き」への切り替えはサーバーが判断する（次の問い合わせまで 1 秒で止める）
           hold: state.hold && {
             ...state.hold,

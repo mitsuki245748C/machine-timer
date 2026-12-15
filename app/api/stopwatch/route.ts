@@ -55,7 +55,7 @@ function rejectionResponse({ message, status }: Rejection): Response {
 async function fetchActiveUsages(supabase: SupabaseClient) {
   return supabase
     .from("usages")
-    .select("id, machine_id, user_id, started_at, reservations(user_id)")
+    .select("id, machine_id, user_id, started_at, reservations(user_id, deadline_at)")
     .is("ended_at", null)
     .overrideTypes<ActiveUsage[]>();
 }

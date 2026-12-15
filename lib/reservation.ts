@@ -11,7 +11,7 @@ export type ActiveUsage = {
   machine_id: number;
   user_id: string | null;
   started_at: string;
-  reservations: { user_id: string | null }[];
+  reservations: { user_id: string | null; deadline_at: string | null }[];
 };
 
 // 直近に終わった利用
@@ -61,6 +61,13 @@ export function holdSecondsLeft(hold: Hold, now: number): number {
   return Math.max(1, Math.ceil((hold.until - now) / 1000));
 }
 
+// 予約が入った利用の、終了の期限までの残り秒数。過ぎていれば 0、予約や期限がなければ null
+export function deadlineSecondsLeft(usage: ActiveUsage, now: number): number | null {
+  const deadlineAt = usage.reservations[0]?.deadline_at;
+  if (!deadlineAt) return null;
+  return Math.max(0, Math.ceil((Date.parse(deadlineAt) - now) / 1000));
+}
+
 // 使用中の器具は順番待ちではないので除く
 function idleHolds(usages: ActiveUsage[], holds: Map<number, Hold>): [number, Hold][] {
   const activeMachineIds = new Set(usages.map(({ machine_id }) => machine_id));
@@ -102,6 +109,7 @@ export function buildStopwatchResponse(
             startedByMe: usage.user_id === userId,
             isReserved: reserver !== null,
             reservedByMe: reserver === userId,
+            deadlineSecondsLeft: deadlineSecondsLeft(usage, now),
             hold: null,
           },
         };
@@ -114,6 +122,7 @@ export function buildStopwatchResponse(
           startedByMe: false,
           isReserved: true,
           reservedByMe: hold.userId === userId,
+          deadlineSecondsLeft: null,
           hold: { forMe: hold.userId === userId, secondsLeft: holdSecondsLeft(hold, now) },
         },
       })),
