@@ -26,13 +26,18 @@ const HOLD_MS = RESERVATION_HOLD_SECONDS * SECOND;
 const iso = (ms: number) => new Date(ms).toISOString();
 
 let nextId = 1;
-function using(machineId: number, userId: string, reservedBy: string | null = null): ActiveUsage {
+function using(
+  machineId: number,
+  userId: string,
+  reservedBy: string | null = null,
+  deadlineAt: string | null = null,
+): ActiveUsage {
   return {
     id: nextId++,
     machine_id: machineId,
     user_id: userId,
     started_at: iso(NOW - 10 * MINUTE),
-    reservations: reservedBy ? [{ user_id: reservedBy }] : [],
+    reservations: reservedBy ? [{ user_id: reservedBy, deadline_at: deadlineAt }] : [],
   };
 }
 function ended(
@@ -204,11 +209,31 @@ describe("画面に返す状態（buildStopwatchResponse）", () => {
       startedByMe: true,
       isReserved: true,
       reservedByMe: false,
+      deadlineSecondsLeft: null,
       hold: null,
     });
     expect(stateOf(data, 2)).toMatchObject({ startedByMe: false, isReserved: true, reservedByMe: true });
     expect(stateOf(data, 3)).toMatchObject({ startedByMe: false, isReserved: false, reservedByMe: false });
     expect(data.myReservationMachineId).toBe(2);
+  });
+
+  it("予約が入った使用中の器具：期限まであと何秒か（過ぎたら 0、予約がなければ null）", () => {
+    const data = buildStopwatchResponse(
+      [
+        using(1, ME, BOB, iso(NOW + 10 * MINUTE)),
+        using(2, BOB, ME, iso(NOW + 4 * MINUTE + 200)),
+        using(3, BOB, CAROL, iso(NOW - MINUTE)),
+        using(4, BOB),
+      ],
+      new Map(),
+      ME,
+      false,
+      NOW,
+    );
+    expect(stateOf(data, 1)?.deadlineSecondsLeft).toBe(600);
+    expect(stateOf(data, 2)?.deadlineSecondsLeft).toBe(241);
+    expect(stateOf(data, 3)?.deadlineSecondsLeft).toBe(0);
+    expect(stateOf(data, 4)?.deadlineSecondsLeft).toBeNull();
   });
 
   it("空いて予約者の順番の器具：誰の順番か、あと何秒か", () => {

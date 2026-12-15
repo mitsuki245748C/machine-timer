@@ -4,12 +4,11 @@ export const THEMES = [
   { id: "dark-red", label: "ダークレッド" },
   { id: "light-blue", label: "ライトブルー" },
   { id: "light-orange", label: "ライトオレンジ" },
-  { id: "colorful", label: "カラフル" },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];
 
-export const DEFAULT_THEME: ThemeId = "dark-red";
+export const DEFAULT_THEME: ThemeId = "light-blue";
 
 // 選んだ配色を覚えておく Cookie の名前
 export const THEME_COOKIE = "theme";

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { userDeadlineMessage } from "../stopwatch/controls";
 import { useStopwatches } from "../stopwatch/use-stopwatches";
 import { BODY_PARTS, isPositiveId, parseSets, type BodyPart, type Exercise, type HistoryData, type SetInput, type LatestWorkout, type WorkoutSession } from "@/lib/workouts";
 import styles from "./history.module.css";
@@ -268,7 +269,7 @@ function HistoryForm({ machineId }: { machineId: number }) {
       {history && <>
         {history.usageId && <section className={styles.timer} aria-label="器具の利用時間">
           <strong>{timer?.startedByMe ? formatTime(timer.seconds) : "--:--"}</strong>
-          {timer?.startedByMe && timer.isReserved && <p>次の予約あり</p>}
+          {timer?.startedByMe && timer.isReserved && <p>{userDeadlineMessage(timer.deadlineSecondsLeft)}</p>}
         </section>}
         {timerError && <p role="status" className={styles.muted}>{timerError}</p>}
         {!history.usageId && <p className={styles.message}>器具一覧から利用を開始してください。</p>}
