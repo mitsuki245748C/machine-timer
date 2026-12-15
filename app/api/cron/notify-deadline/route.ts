@@ -1,5 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
-
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { nextNotice } from "@/lib/deadline";
 import { notifyUsageDeadline } from "@/lib/notify-deadline";
 import {
@@ -18,17 +17,9 @@ type PendingReservation = {
   usages: { user_id: string | null };
 };
 
-function isAuthorized(request: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-  const expected = Buffer.from(`Bearer ${secret}`);
-  const actual = Buffer.from(request.headers.get("authorization") ?? "");
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
-}
-
 // Supabase の pg_cron から毎分呼ばれ、期限の通知が必要な利用者にメールを送る
 export async function POST(request: Request) {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request.headers.get("authorization"), process.env.CRON_SECRET)) {
     return Response.json({ error: "認証に失敗しました。" }, { status: 401 });
   }
 

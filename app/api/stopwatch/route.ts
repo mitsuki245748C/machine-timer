@@ -3,15 +3,26 @@ import { after } from "next/server";
 import { computeDeadline } from "@/lib/deadline";
 import { notifyUsageDeadline } from "@/lib/notify-deadline";
 import { notifyReservation } from "@/lib/notify-reservation";
+import {
+  buildStopwatchResponse,
+  checkCancel,
+  checkEnd,
+  checkReservationLimit,
+  checkReserve,
+  checkStart,
+  findHolds,
+  OTHERS_RESERVED,
+  type ActiveUsage,
+  type EndedUsage,
+  type Hold,
+  type Rejection,
+} from "@/lib/reservation";
 import { getCurrentUserId, isAdmin } from "@/lib/supabase/auth";
 import {
   createSupabaseServerClient,
   getSupabaseEnv,
 } from "@/lib/supabase/server";
-import {
-  RESERVATION_HOLD_SECONDS,
-  type StopwatchResponse,
-} from "../../stopwatch/model";
+import { RESERVATION_HOLD_SECONDS } from "../../stopwatch/model";
 
 export const dynamic = "force-dynamic";
 
@@ -20,29 +31,6 @@ const UNIQUE_VIOLATION = "23505";
 const FOREIGN_KEY_VIOLATION = "23503";
 
 type SupabaseClient = ReturnType<typeof createSupabaseServerClient>;
-
-// ended_at が空の usages が「使用中のタイマー」
-type ActiveUsage = {
-  id: number;
-  machine_id: number;
-  user_id: string | null;
-  started_at: string;
-  reservations: { user_id: string | null }[];
-};
-
-// 予約が付いた利用が終わった直後の器具。until まではその予約者だけが開始できる
-type Hold = {
-  usageId: number;
-  userId: string;
-  until: number;
-};
-
-type EndedUsage = {
-  id: number;
-  machine_id: number;
-  ended_at: string;
-  reservations: { user_id: string | null }[];
-};
 
 function getSupabase(): SupabaseClient | null {
   const env = getSupabaseEnv();
@@ -60,6 +48,10 @@ function errorResponse(message: string, status: number): Response {
   return Response.json({ error: message }, { status });
 }
 
+function rejectionResponse({ message, status }: Rejection): Response {
+  return errorResponse(message, status);
+}
+
 async function fetchActiveUsages(supabase: SupabaseClient) {
   return supabase
     .from("usages")
@@ -68,8 +60,7 @@ async function fetchActiveUsages(supabase: SupabaseClient) {
     .overrideTypes<ActiveUsage[]>();
 }
 
-// 直近に終わった利用のうち、器具ごとに最後の1件を見て、予約が付いていれば予約者の順番とする。
-// 予約者やほかの人がその後に使い始めていれば、その利用のほうが新しいので順番は終わっている
+// 予約者の順番の器具（判定は lib/reservation.ts の findHolds）
 async function fetchHolds(supabase: SupabaseClient, now: number) {
   const since = new Date(now - RESERVATION_HOLD_SECONDS * 1000).toISOString();
   const { data, error } = await supabase
@@ -79,26 +70,7 @@ async function fetchHolds(supabase: SupabaseClient, now: number) {
     .order("ended_at", { ascending: false })
     .overrideTypes<EndedUsage[]>();
   if (error) return { holds: null, error };
-
-  const holds = new Map<number, Hold>();
-  const seen = new Set<number>();
-  for (const usage of data ?? []) {
-    if (seen.has(usage.machine_id)) continue;
-    seen.add(usage.machine_id);
-    const reservedBy = usage.reservations[0]?.user_id ?? null;
-    if (reservedBy) {
-      holds.set(usage.machine_id, {
-        usageId: usage.id,
-        userId: reservedBy,
-        until: Date.parse(usage.ended_at) + RESERVATION_HOLD_SECONDS * 1000,
-      });
-    }
-  }
-  return { holds, error: null };
-}
-
-function secondsLeft(hold: Hold, now: number): number {
-  return Math.max(1, Math.ceil((hold.until - now) / 1000));
+  return { holds: findHolds(data ?? []), error: null };
 }
 
 async function stateResponse(
@@ -116,46 +88,7 @@ async function stateResponse(
     return errorResponse("状態の取得に失敗しました。", 500);
   }
 
-  const activeMachineIds = new Set((usages ?? []).map(({ machine_id }) => machine_id));
-  // 使用中の器具は順番待ちではないので除く
-  const idleHolds = [...holds].filter(([machineId]) => !activeMachineIds.has(machineId));
-  const myReservation =
-    (usages ?? []).find((usage) => usage.reservations[0]?.user_id === userId)?.machine_id ??
-    idleHolds.find(([, hold]) => hold.userId === userId)?.[0] ??
-    null;
-
-  const data: StopwatchResponse = {
-    isAdmin: admin,
-    myReservationMachineId: myReservation,
-    machines: [
-      ...(usages ?? []).map((usage) => {
-        const reservedBy = usage.reservations[0]?.user_id ?? null;
-        const elapsed = now - Date.parse(usage.started_at);
-        return {
-          id: usage.machine_id,
-          state: {
-            isRunning: true,
-            seconds: Math.max(0, Math.floor(elapsed / 1000)),
-            startedByMe: usage.user_id === userId,
-            isReserved: reservedBy !== null,
-            reservedByMe: reservedBy === userId,
-            hold: null,
-          },
-        };
-      }),
-      ...idleHolds.map(([machineId, hold]) => ({
-        id: machineId,
-        state: {
-          isRunning: false,
-          seconds: 0,
-          startedByMe: false,
-          isReserved: true,
-          reservedByMe: hold.userId === userId,
-          hold: { forMe: hold.userId === userId, secondsLeft: secondsLeft(hold, now) },
-        },
-      })),
-    ],
-  };
+  const data = buildStopwatchResponse(usages ?? [], holds, userId, admin, now);
   return Response.json(data, { headers: { "Cache-Control": "no-store" } });
 }
 
@@ -170,14 +103,8 @@ async function start(
     console.error("[/api/stopwatch] 予約の確認に失敗しました:", holdError);
     return errorResponse("開始に失敗しました。", 500);
   }
-  const hold = holds.get(machineId);
-  if (hold && hold.userId !== userId) {
-    const left = secondsLeft(hold, now);
-    return errorResponse(
-      `予約した人の順番です。あと${Math.floor(left / 60)}分${left % 60}秒で使えるようになります。`,
-      409,
-    );
-  }
+  const rejection = checkStart(holds.get(machineId), userId, now);
+  if (rejection) return rejectionResponse(rejection);
 
   const { error } = await supabase.from("usages").insert({
     machine_id: machineId,
@@ -219,9 +146,8 @@ async function end(
       console.error("[/api/stopwatch] 状態の取得に失敗しました:", usageError);
       return errorResponse("終了に失敗しました。", 500);
     }
-    if (usage && usage.user_id !== userId) {
-      return errorResponse("他の人の利用は終了できません。", 403);
-    }
+    const rejection = checkEnd(usage, userId, admin);
+    if (rejection) return rejectionResponse(rejection);
     query = query.eq("user_id", userId);
   }
 
@@ -252,19 +178,10 @@ async function reserve(
   }
 
   const usage = usages?.find(({ machine_id }) => machine_id === machineId);
-  if (!usage) {
-    return errorResponse("使用中でない器具は予約できません。", 400);
-  }
-  if (usage.user_id === userId) {
-    return errorResponse("自分が使用中の器具は予約できません。", 400);
-  }
-
-  const reservedBy = usage.reservations[0]?.user_id ?? null;
-  if (reservedBy !== null) {
-    return reservedBy === userId
-      ? null
-      : errorResponse("ほかの人がすでに予約しているため、予約できませんでした。", 409);
-  }
+  if (!usage) return errorResponse("使用中でない器具は予約できません。", 400);
+  const rejection = checkReserve(usage, userId);
+  if (rejection === "already") return null;
+  if (rejection) return rejectionResponse(rejection);
 
   // 予約は1人1つまで（使用中の器具の予約と、順番が来ている器具を合わせて数える）
   const { holds, error: holdError } = await fetchHolds(supabase, Date.now());
@@ -272,18 +189,8 @@ async function reserve(
     console.error("[/api/stopwatch] 予約の確認に失敗しました:", holdError);
     return errorResponse("予約に失敗しました。", 500);
   }
-  const activeMachineIds = new Set((usages ?? []).map(({ machine_id }) => machine_id));
-  const hasOtherReservation =
-    (usages ?? []).some((other) => other.reservations[0]?.user_id === userId) ||
-    [...holds].some(
-      ([otherMachineId, hold]) => hold.userId === userId && !activeMachineIds.has(otherMachineId),
-    );
-  if (hasOtherReservation) {
-    return errorResponse(
-      "予約は1人1つまでです。ほかの器具の予約をキャンセルしてから予約してください。",
-      409,
-    );
-  }
+  const limitRejection = checkReservationLimit(usages ?? [], holds, userId);
+  if (limitRejection) return rejectionResponse(limitRejection);
 
   // 予約時の通知も「通知済み」として記録し、cron が同じ内容を重ねて送らないようにする
   const now = new Date();
@@ -296,9 +203,7 @@ async function reserve(
     last_notified_at: now.toISOString(),
   });
   // 同時に予約された場合は一意制約で弾かれる
-  if (error?.code === UNIQUE_VIOLATION) {
-    return errorResponse("ほかの人がすでに予約しているため、予約できませんでした。", 409);
-  }
+  if (error?.code === UNIQUE_VIOLATION) return rejectionResponse(OTHERS_RESERVED);
   if (error) {
     console.error("[/api/stopwatch] 予約に失敗しました:", error);
     return errorResponse("予約に失敗しました。", 500);
@@ -330,30 +235,26 @@ async function cancelReservation(
   }
 
   const usage = usages?.find(({ machine_id }) => machine_id === machineId);
-  let usageId = usage?.id;
-  let reservedBy = usage?.reservations[0]?.user_id ?? null;
 
   // 空いていて自分の順番の器具も、キャンセルすればすぐにほかの人が使える
+  let hold: Hold | undefined;
   if (!usage) {
     const { holds, error: holdError } = await fetchHolds(supabase, Date.now());
     if (holdError || !holds) {
       console.error("[/api/stopwatch] 予約の確認に失敗しました:", holdError);
       return errorResponse("予約のキャンセルに失敗しました。", 500);
     }
-    const hold = holds.get(machineId);
-    usageId = hold?.usageId;
-    reservedBy = hold?.userId ?? null;
+    hold = holds.get(machineId);
   }
 
-  if (usageId === undefined || reservedBy === null) return null;
-  if (reservedBy !== userId) {
-    return errorResponse("他の人の予約はキャンセルできません。", 403);
-  }
+  const result = checkCancel(usage, hold, userId);
+  if (result === null) return null;
+  if ("status" in result) return rejectionResponse(result);
 
   const { error } = await supabase
     .from("reservations")
     .delete()
-    .eq("usage_id", usageId)
+    .eq("usage_id", result.usageId)
     .eq("user_id", userId);
   if (error) {
     console.error("[/api/stopwatch] 予約のキャンセルに失敗しました:", error);
