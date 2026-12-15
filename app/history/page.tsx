@@ -5,6 +5,7 @@ import { LayoutGridIcon } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { userDeadlineMessage } from "../stopwatch/controls";
 import { useStopwatches } from "../stopwatch/use-stopwatches";
 import { BODY_PARTS, isPositiveId, parseSets, type BodyPart, type Exercise, type HistoryData, type SetInput, type LatestWorkout, type WorkoutSession } from "@/lib/workouts";
 import styles from "./history.module.css";
@@ -264,7 +265,7 @@ function HistoryForm({ machineId }: { machineId: number }) {
           <LayoutGridIcon size={17} aria-hidden="true" />
           器具一覧を見る
         </Link>
-        {isTiming && timer.isReserved && <p>次の予約あり</p>}
+        {isTiming && timer.isReserved && <p>{userDeadlineMessage(timer.deadlineSecondsLeft)}</p>}
       </section>
 
       {!history && !loadError && <p role="status">種目を読み込んでいます…</p>}

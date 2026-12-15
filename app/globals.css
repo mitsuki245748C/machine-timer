@@ -344,16 +344,36 @@ body {
   opacity: 0.7;
 }
 
-.machine-reserved {
-  color: var(--reserved-text);
-  font-size: 0.95rem;
+/* .machine p より優先させるため .machine を付ける */
+.machine .machine-status {
+  align-self: center;
+  border-radius: 999px;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 0.85rem;
   font-weight: 700;
-  margin: 0;
+  padding: 0.2rem 0.8rem;
 }
 
-.machine-notice {
-  color: var(--accent-soft-text);
-  font-size: 0.85rem;
+.machine-time {
+  margin-bottom: 0.75rem;
+}
+
+.machine .machine-time-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.machine .machine-time-value {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.machine .machine-notice {
+  color: var(--text-muted);
+  font-size: 0.8rem;
   margin: 0;
 }
 

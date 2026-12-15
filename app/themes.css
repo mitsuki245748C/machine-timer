@@ -3,8 +3,7 @@
  * 配色を増やすときは、同じ変数をすべて定義したブロックを足し、lib/themes.ts にも登録する。
  */
 
-/* ダークレッド（初期配色）。data-theme がないときもこの配色になる */
-:root,
+/* ダークレッド */
 :root[data-theme="dark-red"] {
   --scheme: dark;
 
@@ -67,7 +66,8 @@
   --records-link-color: #f35858;
 }
 
-/* ライトブルー（白地に薄い青） */
+/* ライトブルー（初期配色。白地に薄い青）。data-theme がないときもこの配色になる */
+:root,
 :root[data-theme="light-blue"] {
   --scheme: light;
 
@@ -191,63 +191,4 @@
 
   --records-link-hover: #fed7aa;
   --records-link-color: #070707;
-}
-
-:root[data-theme="colorful"] {
-  --scheme: light;
-
-  --bg-app: #982f2f;
-  --bg-app-alt: #5d8d97;
-  --bg-card: #c137a1;
-  --bg-modal: #308a2d;
-  --bg-input: #1fa7cd;
-  --bg-secondary-button: #f1f5f9;
-  --overlay: rgba(65, 168, 166, 0.6);
-
-  --header-bg: #4617ee;
-  --on-header: #498e6f;
-  --header-pill: rgba(121, 143, 194, 0.08);
-  --header-pill-hover: rgba(129, 160, 62, 0.971);
-
-  --accent: #35957f;
-  --accent-hover: #a7a570;
-  --on-accent: #698ad6;
-  --accent-text: #42862d;
-  --accent-soft-bg: #a8804b;
-  --accent-soft-text: #47e049;
-
-  --primary-bg: #bdeb3d;
-  --primary-bg-hover: #de50e1;
-  --primary-text: #0f172a;
-
-  --reserve-bg: #dbb0e0;
-  --reserve-text: #ff0000;
-  --reserved-text: #b45309;
-
-  --danger-text: #be123c;
-  --danger-border: #be123c;
-  --error-text: #be123c;
-  --error-border: #fda4af;
-  --admin-border: #b45309;
-
-  --text: #0f172a;
-  --text-page: #0f172a;
-  --text-list: #0f172a;
-  --text-muted: #475569;
-  --text-subtle: #475569;
-  --button-link-text: #b45309;
-
-  --border-card: #cbd5e1;
-  --border-card-soft: #cbd5e1;
-  --border-modal: #cbd5e1;
-  --border-divider: #e2e8f0;
-  --border-input: #94a3b8;
-  --focus-ring: #b45309;
-
-  --badge-bg: #e2e8f0;
-  --badge-text: #334155;
-
-  --login-bg: #e69f00;
-  --login-border: #e69f00;
-  --login-text: #0f172a;
 }

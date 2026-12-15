@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { machineControl, machineStatusLabel } from "@/app/stopwatch/controls";
+import {
+  machineControl,
+  machineStatusLabel,
+  machineTime,
+  userDeadlineMessage,
+} from "@/app/stopwatch/controls";
 import type { StopwatchState } from "@/app/stopwatch/model";
 
 const MACHINE = 1;
@@ -11,6 +16,7 @@ const idle: StopwatchState = {
   startedByMe: false,
   isReserved: false,
   reservedByMe: false,
+  deadlineSecondsLeft: null,
   hold: null,
 };
 const state = (patch: Partial<StopwatchState>): StopwatchState => ({ ...idle, ...patch });
@@ -78,9 +84,64 @@ describe("器具の状態の表示（machineStatusLabel）", () => {
   it.each([
     ["空き", idle],
     ["使用中", running()],
+    ["使用中・予約あり", running({ isReserved: true })],
+    ["あなたが使用中", running({ startedByMe: true })],
+    ["次の予約あり", running({ startedByMe: true, isReserved: true })],
+    ["あなたが予約中", running({ isReserved: true, reservedByMe: true })],
     ["あなたの番です", state({ hold: { forMe: true, secondsLeft: 60 } })],
     ["予約した人の順番", state({ hold: { forMe: false, secondsLeft: 60 } })],
   ])("%s", (label, s) => {
     expect(machineStatusLabel(s)).toBe(label);
+  });
+});
+
+describe("カードに大きく出す時間（machineTime）", () => {
+  const mine = (deadlineSecondsLeft: number | null) =>
+    running({ startedByMe: true, isReserved: true, deadlineSecondsLeft });
+  const reserved = (deadlineSecondsLeft: number | null) =>
+    running({ isReserved: true, reservedByMe: true, deadlineSecondsLeft });
+
+  it("空きなら出さない", () => {
+    expect(machineTime(idle)).toBeNull();
+    expect(machineTime(undefined)).toBeNull();
+  });
+
+  it("使用中で予約に関係なければ経過時間", () => {
+    expect(machineTime(running())).toEqual({ label: "経過時間", value: "01:00" });
+    // ほかの人どうしの予約の期限は出さない
+    expect(machineTime(running({ isReserved: true, deadlineSecondsLeft: 100 }))?.label).toBe("経過時間");
+  });
+
+  it("予約が入ったら、使用中の人には使える残り時間", () => {
+    expect(machineTime(mine(605))).toEqual({ label: "使える残り時間", value: "10分05秒" });
+    expect(machineTime(mine(0))?.value).toBe("終了してください");
+  });
+
+  it("予約した人には、空く予定までの時間", () => {
+    expect(machineTime(reserved(605))).toEqual({ label: "空く予定まで", value: "10分05秒" });
+    expect(machineTime(reserved(0))?.value).toBe("終了待ち");
+  });
+
+  it("期限のない予約では経過時間", () => {
+    expect(machineTime(mine(null))?.label).toBe("経過時間");
+    expect(machineTime(reserved(null))?.label).toBe("経過時間");
+  });
+
+  it("予約者の順番の間は、その残り時間", () => {
+    expect(machineTime(state({ hold: { forMe: true, secondsLeft: 90 } }))).toEqual({
+      label: "開始できる残り時間",
+      value: "1分30秒",
+    });
+    expect(machineTime(state({ hold: { forMe: false, secondsLeft: 90 } }))?.label).toBe("使えるまで");
+  });
+});
+
+describe("記録画面の予約の知らせ（userDeadlineMessage）", () => {
+  it.each([
+    ["次の予約あり・あと10分05秒", 605],
+    ["次の予約あり・終了してください", 0],
+    ["次の予約あり", null],
+  ])("%s", (message, secondsLeft) => {
+    expect(userDeadlineMessage(secondsLeft)).toBe(message);
   });
 });

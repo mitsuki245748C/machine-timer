@@ -15,6 +15,8 @@ export type StopwatchState = {
   startedByMe: boolean;
   isReserved: boolean;
   reservedByMe: boolean;
+  // 使用中で予約が入っているとき、利用終了の期限までの残り秒数（過ぎたら 0）。期限がなければ null
+  deadlineSecondsLeft: number | null;
   // 空いていて予約者の順番のときだけ値が入る
   hold: ReservationHold | null;
 };
