@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { getCheckInReturnPath } from "@/lib/machine-check-in";
+
 // ログイン後に戻る先を一時的に覚えておく Cookie 名（app/auth/callback で使う）
 const LOGIN_NEXT_COOKIE = "login-next";
 
@@ -49,9 +51,9 @@ export async function proxy(request: NextRequest) {
       );
     }
     const redirect = redirectTo("/login", request, response);
-    // QRの読み取り先(/m/...)なら、ログイン後に戻れるよう行き先を覚えておく
-    if (pathname.startsWith("/m/")) {
-      redirect.cookies.set(LOGIN_NEXT_COOKIE, pathname, {
+    const checkInPath = getCheckInReturnPath(pathname);
+    if (checkInPath) {
+      redirect.cookies.set(LOGIN_NEXT_COOKIE, checkInPath, {
         httpOnly: true,
         sameSite: "lax",
         path: "/",

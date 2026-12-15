@@ -1,4 +1,5 @@
 import type { Notice } from "@/lib/deadline";
+import { machineCheckInPath } from "@/lib/machine-check-in";
 import { sendMail } from "@/lib/mail";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -73,7 +74,7 @@ export async function notifyUsageDeadline(
     await sendMail({
       to: email,
       subject,
-      text: `${text}\n${siteUrl}/m/${machineId}\n`,
+      text: `${text}\n${siteUrl}${machineCheckInPath(machineId)}\n`,
     });
   } catch (err) {
     console.error("[notify] 利用者への通知に失敗しました:", err);
