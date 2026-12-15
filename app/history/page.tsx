@@ -352,7 +352,21 @@ function HistoryForm({ machineId }: { machineId: number }) {
               const { isComposing, keyCode } = event.nativeEvent;
               if (event.key === "Enter" && !isComposing && keyCode !== 229) event.preventDefault();
             }}>
-              <div><label htmlFor={`weight-${index}`}>重量（kg）</label><input id={`weight-${index}`} type="number" inputMode="decimal" min="0" max="999.99" step="0.01" required={hasSetInput} value={set.weight} onChange={(event) => changeSet(index, "weight", event.target.value)} placeholder="20" /></div>
+              <div>
+                <label htmlFor={`weight-${index}`}>重量（kg）</label>
+                <input
+                  id={`weight-${index}`}
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  pattern="0*[0-9]{1,3}([.][0-9]{1,2})?"
+                  title="0〜999.99の半角数字（小数点以下は2桁まで）"
+                  required={hasSetInput}
+                  value={set.weight}
+                  onChange={(event) => changeSet(index, "weight", event.target.value)}
+                  placeholder="20"
+                />
+              </div>
               <div><label htmlFor={`reps-${index}`}>回数（回）</label><input id={`reps-${index}`} type="number" inputMode="numeric" min="1" max="2147483647" step="1" required={hasSetInput} value={set.reps} onChange={(event) => changeSet(index, "reps", event.target.value)} placeholder="10" /></div>
             </div>
             {sets.length > 1 && <button type="button" className={styles.remove} aria-label={`${index + 1}セット目を削除`} onClick={() => setSets((current) => current.filter((_, i) => i !== index))}>削除</button>}
