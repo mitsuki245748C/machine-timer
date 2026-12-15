@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useStopwatches } from "./use-stopwatches";
 import { useRouter } from "next/navigation";
-import { machineControl, machineStatusLabel } from "./controls";
-import { RESERVATION_HOLD_SECONDS } from "./model";
+import { machineControl, machineStatusLabel, machineTime } from "./controls";
 
 type Machine = {
   id: number;
@@ -17,17 +16,6 @@ type MachinesResponse = {
   machines?: Machine[];
   error?: string;
 };
-
-function formatTime(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes.toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
-}
-
-function formatRemaining(seconds: number): string {
-  return `${Math.floor(seconds / 60)}分${(seconds % 60).toString().padStart(2, "0")}秒`;
-}
-
-const HOLD_MINUTES = RESERVATION_HOLD_SECONDS / 60;
 
 export function Stopwatch() {
   const router = useRouter();
@@ -112,9 +100,8 @@ export function Stopwatch() {
           const isUpdating = updatingMachineId === machine.id;
           const disabled = pending || isUpdating;
           const isRunning = state?.isRunning ?? false;
-          const startedByMe = state?.startedByMe ?? false;
-          const isReserved = state?.isReserved ?? false;
           const hold = state?.hold ?? null;
+          const time = machineTime(state);
           const control = machineControl(
             state,
             data?.myReservationMachineId ?? null,
@@ -138,33 +125,19 @@ export function Stopwatch() {
                 記録
               </Link>
               <h2 id={`machine-${machine.id}`}>{machine.name}</h2>
-              <p>
-                Status:{" "}
+              <p className="machine-status">
                 {data ? machineStatusLabel(state) : "--"}
               </p>
               <div className="stopwatch">
-                <p>{data ? formatTime(state?.seconds ?? 0) : "--:--"}</p>
-
-                {isRunning && startedByMe && isReserved && (
-                  <p className="machine-notice">
-                    予約されています。長時間の利用はおやめください。
-                  </p>
-                )}
-                {hold?.forMe && (
-                  <p className="machine-notice">
-                    予約していた器具が空きました。あと{formatRemaining(hold.secondsLeft)}の間は、あなただけが開始できます。
-                  </p>
+                {time && (
+                  <div className="machine-time">
+                    <p className="machine-time-label">{time.label}</p>
+                    <p className="machine-time-value">{time.value}</p>
+                  </div>
                 )}
 
                 <div className="stopwatch-controls">
-                  {control === "waitingForOthers" ? (
-                    <>
-                      <p className="machine-reserved">予約した人の順番です</p>
-                      <p className="machine-notice">
-                        あと{formatRemaining(hold?.secondsLeft ?? 0)}で、誰でも使えるようになります
-                      </p>
-                    </>
-                  ) : control === "control" ? (
+                  {control === "control" ? (
                     <>
                       <button
                         className="machine-button"
@@ -185,10 +158,7 @@ export function Stopwatch() {
                     </>
                   ) : control === "reservedByMe" ? (
                     <>
-                      <p className="machine-reserved">あなたが予約しています</p>
-                      <p className="machine-notice">
-                        空いたらメールでお知らせします。空いてから{HOLD_MINUTES}分間は、あなただけが開始できます。
-                      </p>
+                      <p className="machine-notice">空いたらメールでお知らせします</p>
                       <button
                         className="machine-button-danger"
                         onClick={() => void handleReservationButtonClick(machine.id, "cancel")}
@@ -197,20 +167,11 @@ export function Stopwatch() {
                         予約をキャンセル
                       </button>
                     </>
-                  ) : control === "reservedByOther" ? (
-                    <>
-                      <p className="machine-reserved">ほかの人が予約しています</p>
-                    </>
                   ) : control === "reservationLimit" ? (
-                    <>
-                      <button className="machine-button-reserve" disabled>
-                        予約できません
-                      </button>
-                      <p className="machine-notice">
-                        予約は1人1つまでです
-                      </p>
-                    </>
-                  ) : (
+                    <button className="machine-button-reserve" disabled>
+                      予約は1人1つまで
+                    </button>
+                  ) : control === "reserve" ? (
                     <button
                       className="machine-button-reserve"
                       onClick={() => void handleReservationButtonClick(machine.id, "reserve")}
@@ -218,7 +179,7 @@ export function Stopwatch() {
                     >
                       {isUpdating ? "更新中..." : "予約する"}
                     </button>
-                  )}
+                  ) : null}
                   {canForceEnd && (
                     <button
                       className="machine-button-danger"
