@@ -186,7 +186,7 @@ export function TermsDocument() {
         <p>
           本アプリで取得したすべての情報は、
           <strong>
-            【2027年2月28日】をもって、アカウント情報を含めて完全に消去します。
+            2027年2月28日をもって、アカウント情報を含めて完全に消去します。
           </strong>
           消去後は、本アプリに保存された記録を参照することはできなくなります。
           <strong>必要な記録は、それまでにご自身で控えをお取りください。</strong>
@@ -215,11 +215,13 @@ export function TermsDocument() {
         </h2>
         <p>本規約に関するお問い合わせは、下記までご連絡ください。</p>
         <ul style={{ paddingLeft: "1.25rem" }}>
-          <li>運営者：【チームシーサーs】</li>
-          <li>運営代表:【大田開】</li>
-          <li>連絡先:【perfectmuscle.ryudai@gmail.com】</li><br></br>
-          <li>指導教員：【國田樹】</li>
-          <li>連絡先：【kunita@ie.u-ryukyu.ac.jp】</li>
+          <li>運営者：チームシーサーs</li>
+          <li>運営代表：大田開</li>
+          <li>連絡先：perfectmuscle.ryudai@gmail.com</li>
+        </ul>
+        <ul style={{ paddingLeft: "1.25rem" }}>
+          <li>指導教員：國田樹</li>
+          <li>連絡先：kunita@ie.u-ryukyu.ac.jp</li>
         </ul>
       </section>
     </div>
