@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon, XIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
@@ -475,6 +476,7 @@ function RecordsContent() {
 
   return (
     <main className={styles.main}>
+      <Link className={styles.back} href="/">‹ 器具一覧</Link>
       <h1 className={styles.title}>記録</h1>
       <div className={styles.search}>
         <SearchIcon aria-hidden size={18} />
