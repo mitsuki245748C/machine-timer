@@ -1,0 +1,38 @@
+/* 色は app/themes.css の変数を使う。色そのものはここに書かない */
+.page {
+  min-height: 100dvh;
+  background: var(--bg-app-alt);
+  color: var(--text-page);
+  font-family: Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  line-height: 1.6;
+  color-scheme: var(--scheme);
+}
+.page * { box-sizing: border-box; }
+.main { width: 100%; max-width: 520px; margin: 0 auto; padding: 16px 16px max(24px, env(safe-area-inset-bottom)); }
+.main h1 { font-size: 20px; margin: 8px 0 24px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-soft-text); text-underline-offset: 4px; }
+
+.form { display: flex; flex-direction: column; gap: 24px; }
+.form label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 700; }
+.required { color: var(--error-text); }
+/* 16px 未満だと iPhone で入力時に画面が拡大される */
+.form :is(select, textarea) { display: block; width: 100%; padding: 14px 16px; border: 0; border-radius: 0; background-color: var(--bg-card); color: var(--text-page); font: inherit; font-size: 16px; }
+.form select {
+  min-height: 54px;
+  padding-right: 44px;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 21px center, right 15px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+.form textarea { min-height: 180px; resize: vertical; }
+.form textarea::placeholder { color: var(--text-subtle); }
+.note { margin: 0; color: var(--text-muted); font-size: 13px; }
+.error { margin: 0; color: var(--error-text); font-size: 14px; }
+
+.submit { align-self: center; width: 100%; max-width: 260px; min-height: 56px; margin-top: 8px; border: 1px solid var(--accent-soft-text); border-radius: 999px; background: transparent; color: var(--accent-soft-text); cursor: pointer; font: inherit; font-size: 16px; }
+.submit:hover:not(:disabled) { background: var(--accent-soft-bg); }
+.submit:disabled { opacity: 0.6; cursor: wait; }
+.main :is(a, button, select, textarea):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.done { display: flex; flex-direction: column; gap: 16px; text-align: center; }
