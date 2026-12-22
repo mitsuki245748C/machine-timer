@@ -1,6 +1,3 @@
-// お問い合わせの届け先。利用規約（components/TermsDocument.tsx）に載せた連絡先と同じにする
-export const CONTACT_EMAIL = "perfectmuscle.ryudai@gmail.com";
-
 // お問い合わせの種類。項目を増やすときはここに1行足す
 export const CONTACT_CATEGORIES = [
   { id: "broken", label: "器具の故障" },

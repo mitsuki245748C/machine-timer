@@ -4,13 +4,11 @@ type Mail = {
   to: string;
   subject: string;
   text: string;
-  // 返信ボタンを押したときの宛先。省略すると送信元になる
-  replyTo?: string;
 };
 
 // Gmail の SMTP でメールを送る。送信元は環境変数のアカウント（アプリパスワードで認証）。
 // 送信手段を変えるときは、このファイルだけ差し替える。
-export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<void> {
+export async function sendMail({ to, subject, text }: Mail): Promise<void> {
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
   if (!user || !pass) {
@@ -24,6 +22,6 @@ export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<vo
     service: "gmail",
     auth: { user, pass },
   });
-  await transporter.sendMail({ from: user, to, subject, text, replyTo });
+  await transporter.sendMail({ from: user, to, subject, text });
   console.log(`[mail] 送信しました: ${to} 件名「${subject}」`);
 }

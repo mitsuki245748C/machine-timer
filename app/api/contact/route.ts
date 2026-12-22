@@ -1,14 +1,11 @@
-import { after } from "next/server";
-
-import { CONTACT_EMAIL, CONTACT_MESSAGE_MAX, contactCategoryLabel, parseContact } from "@/lib/contact";
-import { sendMail } from "@/lib/mail";
+import { CONTACT_MESSAGE_MAX, parseContact } from "@/lib/contact";
 import { workoutContext, workoutError } from "@/lib/supabase/workouts";
 
 export const dynamic = "force-dynamic";
 
 const SEND_FAILED = "送信できませんでした。時間をおいて再試行してください。";
 
-// お問い合わせを、送信者のユーザーIDとメールアドレスに紐づけて保存する。
+// お問い合わせを、送信者のユーザーIDとメールアドレスに紐づけて保存する。管理者はお問い合わせ一覧で確認する。
 // 送信者はログイン情報から決める（画面から送られた値は使わない）
 export async function POST(request: Request) {
   const contact = parseContact(await request.json().catch(() => null));
@@ -34,19 +31,5 @@ export async function POST(request: Request) {
     return workoutError(SEND_FAILED, 500);
   }
 
-  // 運営者への通知は、応答を返したあとで送る。保存は済んでいるので、失敗してもログだけ残す
-  after(async () => {
-    const label = contactCategoryLabel(contact.category);
-    try {
-      await sendMail({
-        to: CONTACT_EMAIL,
-        replyTo: email,
-        subject: `【お問い合わせ】${label}`,
-        text: `種類: ${label}\n送信者: ${email}\n\n${contact.message}\n`,
-      });
-    } catch (err) {
-      console.error("[/api/contact] 運営者への通知に失敗しました:", err);
-    }
-  });
   return Response.json({ ok: true });
 }
