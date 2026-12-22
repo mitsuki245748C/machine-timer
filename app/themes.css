@@ -58,6 +58,14 @@
   --badge-bg: #27272a;
   --badge-text: #d4d4d8;
 
+  /* お問い合わせの種類（故障は赤、希望は濃い水色、その他は灰色） */
+  --contact-broken-bg: #b91c1c;
+  --contact-broken-text: #fee2e2;
+  --contact-request-bg: #075985;
+  --contact-request-text: #bae6fd;
+  --contact-other-bg: #3f3f46;
+  --contact-other-text: #e4e4e7;
+
   --login-bg: #27272a;
   --login-border: #3f3f46;
   --login-text: #ffffff;
@@ -122,6 +130,14 @@
   --badge-bg: #e2e8f0;
   --badge-text: #334155;
 
+  /* お問い合わせの種類（故障は赤、希望は濃い水色、その他は灰色） */
+  --contact-broken-bg: #f87171;
+  --contact-broken-text: #450a0a;
+  --contact-request-bg: #38bdf8;
+  --contact-request-text: #082f49;
+  --contact-other-bg: #cbd5e1;
+  --contact-other-text: #334155;
+
   --login-bg: #7dd3fc;
   --login-border: #7dd3fc;
   --login-text: #0f172a;
@@ -184,6 +200,14 @@
 
   --badge-bg: #e2e8f0;
   --badge-text: #334155;
+
+  /* お問い合わせの種類（故障は赤、希望は濃い水色、その他は灰色） */
+  --contact-broken-bg: #f87171;
+  --contact-broken-text: #450a0a;
+  --contact-request-bg: #38bdf8;
+  --contact-request-text: #082f49;
+  --contact-other-bg: #cbd5e1;
+  --contact-other-text: #334155;
 
   --login-bg: #e69f00;
   --login-border: #e69f00;

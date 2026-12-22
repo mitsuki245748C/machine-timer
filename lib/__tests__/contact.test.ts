@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CONTACT_MESSAGE_MAX, parseContact } from "@/lib/contact";
+import { CONTACT_MESSAGE_MAX, contactCategoryLabel, parseContact } from "@/lib/contact";
 
 describe("お問い合わせの入力チェック（parseContact）", () => {
-  it("種類を表示名にし、本文の前後の空白を除く", () => {
+  it("種類と、前後の空白を除いた本文を返す", () => {
     expect(parseContact({ category: "broken", message: " ケーブルが切れています\n" })).toEqual({
-      categoryLabel: "器具の故障",
+      category: "broken",
       message: "ケーブルが切れています",
     });
   });
@@ -26,5 +26,15 @@ describe("お問い合わせの入力チェック（parseContact）", () => {
   it("形式がおかしいものは受け付けない", () => {
     expect(parseContact(null)).toBeNull();
     expect(parseContact({ category: "other", message: 1 })).toBeNull();
+  });
+});
+
+describe("お問い合わせの種類の表示名（contactCategoryLabel）", () => {
+  it("id を表示名にする", () => {
+    expect(contactCategoryLabel("broken")).toBe("器具の故障");
+  });
+
+  it("一覧にない id はそのまま返す", () => {
+    expect(contactCategoryLabel("old")).toBe("old");
   });
 });

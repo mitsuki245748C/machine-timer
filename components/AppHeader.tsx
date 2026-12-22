@@ -107,7 +107,8 @@ export function AppHeader({ showMenu = true }: Props) {
                   </>
                 )}
                 {showMenu && (
-                  <Link href="/contact" onClick={() => setMenuOpen(false)}>
+                  // 管理者は届いたお問い合わせの一覧へ、それ以外は送信フォームへ
+                  <Link href={isAdmin ? "/admin/contacts" : "/contact"} onClick={() => setMenuOpen(false)}>
                     <MailIcon aria-hidden size={18} />
                     お問い合わせ
                   </Link>

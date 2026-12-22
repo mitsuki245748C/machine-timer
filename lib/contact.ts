@@ -10,7 +10,12 @@ export const CONTACT_CATEGORIES = [
 
 export const CONTACT_MESSAGE_MAX = 2000;
 
-export type Contact = { categoryLabel: string; message: string };
+export type Contact = { category: string; message: string };
+
+// 保存した種類の id を表示名にする。一覧から消した種類は id のまま表示する
+export function contactCategoryLabel(category: string): string {
+  return CONTACT_CATEGORIES.find(({ id }) => id === category)?.label ?? category;
+}
 
 // 送信された内容を確認する。種類が一覧にない・本文が空または長すぎるときは null
 export function parseContact(value: unknown): Contact | null {
@@ -20,5 +25,5 @@ export function parseContact(value: unknown): Contact | null {
   if (!found || typeof message !== "string") return null;
   const trimmed = message.trim();
   if (trimmed.length < 1 || trimmed.length > CONTACT_MESSAGE_MAX) return null;
-  return { categoryLabel: found.label, message: trimmed };
+  return { category: found.id, message: trimmed };
 }
