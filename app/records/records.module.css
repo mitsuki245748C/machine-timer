@@ -40,7 +40,7 @@
 .card > svg { flex-shrink: 0; color: var(--text-subtle); }
 .cardMain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .cardMain strong { font-size: 16px; overflow-wrap: anywhere; }
-.back { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--accent-soft-text) !important; font-size: 14px; }
+.back { display: inline-flex; min-height: 44px; align-items: center; color: var(--accent-soft-text); text-underline-offset: 4px; }
 .sectionTitle { font-size: 18px; margin: 0 0 12px; overflow-wrap: anywhere; }
 
 /* 部位別 */
