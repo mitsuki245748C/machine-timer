@@ -14,6 +14,20 @@
 .heading { margin: 8px 0; text-align: center; }
 .timer { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0 24px; text-align: center; }
 .timer strong { color: var(--accent-soft-text); font: 700 clamp(48px, 14vw, 64px)/1.2 monospace; font-variant-numeric: tabular-nums; }
+.machineListLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid color-mix(in srgb, currentColor 70%, transparent);
+  border-radius: 8px;
+  color: var(--text-page);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.machineListLink:hover { background: var(--bg-secondary-button); }
 .timer p { color: var(--accent-soft-text); background: var(--accent-soft-bg); padding: 4px 12px; border-radius: 999px; font-size: 13px; margin: 0; }
 .exercise { display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; }
 .addExercise { align-self: flex-end; border: 0; background: transparent; color: var(--accent-soft-text); }

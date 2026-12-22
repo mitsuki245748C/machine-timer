@@ -306,6 +306,25 @@ body {
   opacity: 0.7;
 }
 
+.machine-button-return {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  background: var(--text-page);
+  color: var(--bg-card);
+}
+
+.machine-button-return:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text-page) 90%, var(--bg-card));
+}
+
+.machine-button-return:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .machine-button-reserve {
   width: 100%;
   border: 0;

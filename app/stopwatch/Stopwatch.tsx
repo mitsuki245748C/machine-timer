@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardListIcon } from "lucide-react";
+import { ClipboardListIcon, TimerIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useStopwatches } from "./use-stopwatches";
@@ -140,10 +140,11 @@ export function Stopwatch() {
                   {control === "control" ? (
                     <>
                       <button
-                        className="machine-button"
+                        className={isRunning ? "machine-button machine-button-return" : "machine-button"}
                         onClick={() => void handleRecordButtonClick(machine.id, isRunning)}
                         disabled={disabled}
                       >
+                        {isRunning && !isUpdating && <TimerIcon aria-hidden size={17} />}
                         {isUpdating ? "更新中..." : isRunning ? "記録に戻る" : "開始する"}
                       </button>
                       {hold?.forMe && (

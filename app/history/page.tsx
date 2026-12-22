@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LayoutGridIcon } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -251,13 +252,21 @@ function HistoryForm({ machineId }: { machineId: number }) {
   }
 
   const locked = saving || ending || adding || retryBody !== null;
+  const isTiming = history?.usageId != null && timer?.startedByMe === true;
 
   return (
     <main className={styles.main}>
-      <Link className={styles.back} href="/">‹ 器具一覧</Link>
       <header className={styles.heading}>
         <h1>{history?.machine.name ?? "トレーニング記録"}</h1>
       </header>
+      <section className={styles.timer} aria-label={history?.usageId ? "器具の利用時間" : undefined}>
+        {history?.usageId && <strong>{isTiming ? formatTime(timer.seconds) : "--:--"}</strong>}
+        <Link href="/" className={styles.machineListLink}>
+          <LayoutGridIcon size={17} aria-hidden="true" />
+          器具一覧を見る
+        </Link>
+        {isTiming && timer.isReserved && <p>{userDeadlineMessage(timer.deadlineSecondsLeft)}</p>}
+      </section>
 
       {!history && !loadError && <p role="status">種目を読み込んでいます…</p>}
       {loadError && <div className={styles.message}>
@@ -267,10 +276,6 @@ function HistoryForm({ machineId }: { machineId: number }) {
       </div>}
 
       {history && <>
-        {history.usageId && <section className={styles.timer} aria-label="器具の利用時間">
-          <strong>{timer?.startedByMe ? formatTime(timer.seconds) : "--:--"}</strong>
-          {timer?.startedByMe && timer.isReserved && <p>{userDeadlineMessage(timer.deadlineSecondsLeft)}</p>}
-        </section>}
         {timerError && <p role="status" className={styles.muted}>{timerError}</p>}
         {!history.usageId && <p className={styles.message}>器具一覧から利用を開始してください。</p>}
 
@@ -342,8 +347,26 @@ function HistoryForm({ machineId }: { machineId: number }) {
         {history.usageId && <form id="workout-form" className={styles.workout} onSubmit={finishWorkout}>
           {sets.map((set, index) => <fieldset key={index} className={styles.set} disabled={locked}>
             <legend>{index + 1}セット目</legend>
-            <div className={styles.setFields}>
-              <div><label htmlFor={`weight-${index}`}>重量（kg）</label><input id={`weight-${index}`} type="number" inputMode="decimal" min="0" max="999.99" step="0.01" required={hasSetInput} value={set.weight} onChange={(event) => changeSet(index, "weight", event.target.value)} placeholder="20" /></div>
+            <div className={styles.setFields} onKeyDown={(event) => {
+              // 変換確定時に isComposing が false になる場合に備え、IME のキーコードも確認する。
+              const { isComposing, keyCode } = event.nativeEvent;
+              if (event.key === "Enter" && !isComposing && keyCode !== 229) event.preventDefault();
+            }}>
+              <div>
+                <label htmlFor={`weight-${index}`}>重量（kg）</label>
+                <input
+                  id={`weight-${index}`}
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  pattern="0*[0-9]{1,3}([.][0-9]{1,2})?"
+                  title="0〜999.99の半角数字（小数点以下は2桁まで）"
+                  required={hasSetInput}
+                  value={set.weight}
+                  onChange={(event) => changeSet(index, "weight", event.target.value)}
+                  placeholder="20"
+                />
+              </div>
               <div><label htmlFor={`reps-${index}`}>回数（回）</label><input id={`reps-${index}`} type="number" inputMode="numeric" min="1" max="2147483647" step="1" required={hasSetInput} value={set.reps} onChange={(event) => changeSet(index, "reps", event.target.value)} placeholder="10" /></div>
             </div>
             {sets.length > 1 && <button type="button" className={styles.remove} aria-label={`${index + 1}セット目を削除`} onClick={() => setSets((current) => current.filter((_, i) => i !== index))}>削除</button>}
