@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardListIcon, LogOutIcon, MenuIcon, QrCodeIcon, UsersIcon, XIcon } from "lucide-react";
+import { ClipboardListIcon, LogOutIcon, MailIcon, MenuIcon, QrCodeIcon, UsersIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -12,7 +12,7 @@ type Props = {
   showMenu?: boolean;
 };
 
-// 共通ヘッダー。記録へのリンクだけ外に出し、ユーザー・QR・ログアウト・配色はハンバーガーメニューにまとめる。配色はログイン前でも変更できる。
+// 共通ヘッダー。記録へのリンクだけ外に出し、ユーザー・QR・お問い合わせ・ログアウト・配色はハンバーガーメニューにまとめる。配色はログイン前でも変更できる。
 export function AppHeader({ showMenu = true }: Props) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -105,6 +105,12 @@ export function AppHeader({ showMenu = true }: Props) {
                       QR
                     </Link>
                   </>
+                )}
+                {showMenu && (
+                  <Link href="/contact" onClick={() => setMenuOpen(false)}>
+                    <MailIcon aria-hidden size={18} />
+                    お問い合わせ
+                  </Link>
                 )}
                 <ThemeSwitcher />
                 {showMenu && (
